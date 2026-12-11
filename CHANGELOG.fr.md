@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fe296d3557c9bbb6161b1dda060dfd8b712b784dfaccecca097ff670e951d918 -->
+<!-- phil-dev source-sha256=85b73d51bba13165b0f13108114aa02136020a8dcae870d98b8bd6454b21d5c7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,18 @@
 Tous les changements notables de `phil/forum-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.2.0-alpha - 2026-12-11
+
+### Ajouté
+
+- Les gabarits Twig `@PhilForum/threads.html.twig` et `thread.html.twig`, avec leur propre mise en page et leurs messages
+  anglais et français dans le domaine `phil_forum` : les fils d'un forum avec leurs ordres, leurs compteurs et leurs
+  pages, les épinglés d'abord ; un fil avec ses avis — fermé, archivé, masqué, minuterie, mode lent —, son lien marqué
+  `rel="ugc nofollow noopener noreferrer"`, et ses réponses, chacune liée au message auquel elle répond quand ce message
+  est sur la page. Les corps s'affichent en texte brut tant que l'application ne remplace pas le bloc `post_body` ; ses
+  formulaires vont dans `thread_actions`, `post_actions` et `reply_form`, ce dernier montré seulement tant que le fil
+  prend des réponses.
 
 ## 0.1.0-alpha - 2026-12-08
 
