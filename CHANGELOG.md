@@ -6,6 +6,12 @@ All notable changes to `phil/forum-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.2.1-alpha - 2026-12-16
+
+### Changed
+
+- Requires `phil/url` 0.2, the minor version published on 2026-12-15, and no earlier one.
+
 ## 0.2.0-alpha - 2026-12-11
 
 ### Added

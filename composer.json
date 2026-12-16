@@ -24,7 +24,7 @@
         "ext-mbstring": "*",
         "doctrine/orm": "^3.8",
         "phil/ranking": "^0.1@dev",
-        "phil/url": "^0.1.6@dev",
+        "phil/url": "^0.2@dev",
         "psr/clock": "^1.0",
         "psr/event-dispatcher": "^1.0",
         "symfony/clock": "^8.2",
@@ -38,7 +38,7 @@
         "phil/trust-levels": "^0.1@dev",
         "phil/user-blocks": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
-        "symfony/cache": "^8.2",
+        "symfony/cache": "^8.2.2",
         "symfony/console": "^8.2",
         "symfony/translation": "^8.2",
         "symfony/twig-bridge": "^8.2",
@@ -65,7 +65,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.1.x-dev"
+            "dev-main": "0.2.x-dev"
         }
     }
 }
