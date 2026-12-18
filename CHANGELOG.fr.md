@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=45810ab7efce2d8f5ed9251d6d00728ec12aba8e1735f5481ed786460f58dc68 -->
+<!-- phil-dev source-sha256=62f8804aaf30fa4f2ddb50494a06f82f27bd65d3a055df4fed50796e069c9885 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `phil/forum-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.2.2-alpha - 2026-12-18
+
+### Modifié
+
+- Accepte `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.2.
 
 ## 0.2.1-alpha - 2026-12-16
 
