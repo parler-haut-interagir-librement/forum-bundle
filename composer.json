@@ -1,6 +1,6 @@
 {
     "name": "phil/forum-bundle",
-    "description": "Run community forums where threads stay findable: nested sections, link or text threads, Hot sort, slow mode, timers, newcomer limits, merges and splits, Twig pages.",
+    "description": "Run community forums where threads stay findable: nested sections, link or text threads, Hot sort, slow mode, timers, newcomer limits, merges and splits.",
     "license": "MIT",
     "type": "symfony-bundle",
     "keywords": [
@@ -34,7 +34,7 @@
     },
     "require-dev": {
         "doctrine/dbal": "^4.6",
-        "phil/moderation-bundle": "^0.3@dev",
+        "phil/moderation-bundle": "^0.5@dev",
         "phil/trust-levels": "^0.1@dev",
         "phil/user-blocks": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
@@ -42,7 +42,10 @@
         "symfony/console": "^8.2",
         "symfony/translation": "^8.2",
         "symfony/twig-bridge": "^8.2",
-        "twig/twig": "^3.31.1"
+        "twig/twig": "^3.32.1"
+    },
+    "conflict": {
+        "twig/twig": "<3.32.1"
     },
     "suggest": {
         "phil/moderation-bundle": "Sends the reports on threads and replies to one moderation queue, through phil_forum.moderation.",
