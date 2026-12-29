@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=12ab07c9e243a9edff6171125e731b71e4ada5be99aff69e3908c51256242f6d -->
+<!-- phil-dev source-sha256=daa3e1f26a5ebd5e86ddc7be9eb25723f757ca944a511247094b210ac7c0b397 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,37 @@
 Tous les changements notables de `phil/forum-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.3.0-alpha - 2026-12-29
+
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les clés à `utf8mb4_bin` et garde chaque ligne ; elle s'arrête si deux d'entre elles ne diffèrent que par des
+espaces finales. Voir [Mise à niveau depuis 0.2](doc/fr/installation.md#mise-à-niveau-depuis-02). Sur PostgreSQL, il n'y
+a rien à exécuter.
+
+### Sécurité
+
+- Refuse `phil/moderation-bundle` avant la 0.6.0-alpha quand il est installé, où MySQL faisait sortir un membre du bac à
+  sable avec un autre ; les versions antérieures ne sont plus acceptées.
+- Sur MySQL et MariaDB, `ann` vote après `Ann`, a ses propres marques de lecture, et n'enlève plus les votes d'`Ann` ;
+  effacer l'une n'efface plus l'autre, et le forum `News` n'est plus lu pour `news` : ces colonnes ne fixaient aucune
+  collation, si bien qu'elles ignoraient la casse et les accents. `BinaryKeysListener` leur donne `utf8mb4_bin`.
+- **Rupture** : l'identifiant d'un membre qui finit par une espace est refusé, `InvalidForum` : `utf8mb4_bin` ignore
+  l'espace, et MySQL et MariaDB prendraient deux membres pour un seul. Ce qu'une version précédente a écrit sous un tel
+  identifiant n'est jamais lu, compté ni enlevé pour le membre sans l'espace ; le guide dit comment le réparer.
+
+### Modifié
+
+- `doctrine/dbal` passe des dépendances de développement aux dépendances : l'écouteur des clés lit ses plateformes. L'ORM
+  l'installe déjà.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
+
+### Corrigé
+
+- Les pages n'ont plus de style écrit dans leur code, qu'une politique de sécurité du contenu stricte refusait : leur
+  apparence vient de `public/forum.css`, que `assets:install` publie.
+- Les pages suivent le thème sombre de la personne, et une longue adresse se coupe au lieu d'élargir une page de 320
+  pixels.
 
 ## 0.2.3-alpha - 2026-12-22
 

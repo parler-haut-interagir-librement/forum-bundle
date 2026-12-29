@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=541f14076d08230e4283c85c6867101817cd6a9f7a1d49a55ff89d6d3154af7a -->
+<!-- phil-dev source-sha256=bb7e4f89bc3a7f3a17cbec22c8176d84a27530614f1464a47a0d4c61b9509923 -->
 # Installation
 
 ```sh
@@ -52,6 +52,50 @@ Chaque instant est associé au type `datetime_utc_immutable`, et les requêtes q
 type : un serveur web, une commande console et un worker Messenger dans des fuseaux différents lisent le même instant.
 Le type SQL est celui de `datetime_immutable`. Un instant relu est en UTC ; affichez-le dans le fuseau du lecteur, comme
 le fait le filtre `date` de Twig.
+
+### Collation des clés
+
+**Les clés se comparent octet par octet**, comme PHP les compare : les votes, les marques de lecture et les messages
+d'`Ann` ne sont jamais ceux d'`ann`. `BinaryKeysListener` donne à ces champs la collation binaire quand l'ORM charge
+leurs métadonnées sur MySQL ou MariaDB ; le mappage lui-même reste le même sur toutes les plateformes.
+
+| Table | Colonnes en `utf8mb4_bin` sur MySQL et MariaDB |
+|---|---|
+| `phil_forum_forum` | `forum_key`, `parent_key` |
+| `phil_forum_post` | `author` |
+| `phil_forum_read_mark` | `member` |
+| `phil_forum_thread` | `forum_key`, `author` |
+| `phil_forum_vote` | `voter` |
+
+Sur MySQL et MariaDB, ces colonnes prennent le jeu de caractères `utf8mb4` et la collation `utf8mb4_bin` : la collation
+par défaut de MySQL 8, `utf8mb4_0900_ai_ci`, ignore la casse et les accents. PostgreSQL et SQLite comparent déjà les
+octets : leurs colonnes gardent la valeur par défaut.
+
+### Mise à niveau depuis 0.2
+
+Avant la 0.3, ces colonnes gardaient la collation par défaut de la connexion sur MySQL et MariaDB.
+`doctrine:migrations:diff` écrit la migration qui les amène à `utf8mb4_bin` ; exécutez-la avec
+`doctrine:migrations:migrate`. Le serveur réécrit les tables et retient les écritures pendant ce temps : choisissez un
+moment calme pour les grandes. Chaque ligne est gardée. Sur PostgreSQL et SQLite, le diff n'a rien à écrire.
+
+**Ce que la collation avait déjà confondu reste à réparer.** Quand `ann` votait après `Ann`, rien n'était écrit pour
+elle, et retirer ce vote enlevait celui d'`Ann` : chacune vote de nouveau. Une marque de lecture était partagée : les
+sujets qu'`ann` a lus restent marqués pour qui les a ouverts en premier. Un effacement fait pour `Ann` avant la
+migration a aussi donné les sujets et les réponses d'`ann` au remplaçant, ce que les tables ne permettent pas de
+défaire.
+
+`utf8mb4_bin` ignore les espaces à la fin d'un texte ; le bundle refuse donc l'identifiant d'un membre qui finit par une
+espace : `ann` et `ann` suivi d'une espace ne sont jamais deux membres. Des lignes d'une version précédente peuvent en
+contenir un : elles ne sont jamais lues, comptées ni enlevées pour `ann`, et un effacement refuse l'identifiant.
+Trouvez-les avant la migration, qui s'arrête sur `Duplicate entry`, sans perdre une ligne, quand une table contient les
+deux. Supprimez celles qui ont les espaces là où les deux existent, enlevez les espaces des autres, puis exécutez-la :
+
+```sql
+SELECT subject_id, RTRIM(voter) FROM phil_forum_vote
+GROUP BY subject_id, BINARY RTRIM(voter), RTRIM(voter) HAVING COUNT(*) > 1;
+SELECT thread_id, RTRIM(member) FROM phil_forum_read_mark
+GROUP BY thread_id, BINARY RTRIM(member), RTRIM(member) HAVING COUNT(*) > 1;
+```
 
 ## La maintenance
 
