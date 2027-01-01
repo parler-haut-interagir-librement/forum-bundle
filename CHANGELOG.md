@@ -6,6 +6,41 @@ All notable changes to `phil/forum-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.4.0-alpha - 2027-01-01
+
+**When upgrading**: run the migration that the next `doctrine:migrations:diff` writes, which adds `edited_by` and the
+number of the text to the threads and the replies, and the table `phil_record_version`; every row is kept. See
+[Upgrading from 0.3](doc/installation.md#upgrading-from-03).
+
+### Added
+
+- Each revision of a thread or of a reply keeps the text it replaces, with its author and its date; it was lost, only
+  the date of the edit remained. `ForumPages::history()` gives the former texts to the author and the moderators, to the
+  moderators alone once the post is hidden, and `@PhilForum/history.html.twig` shows them.
+- A correction by the author within five minutes, before anyone answered, leaves neither a former text nor the mention
+  of an edit; `correction_seconds` sets the time.
+- `Post::editedBy()` and `Thread::editedBy()` name who last changed the text.
+- `ForumMaintenance::exportMember()` gives what a member wrote, former texts included, and `privacy: true` registers
+  `ForumPrivacy`, which answers the erasure and access requests of `phil/privacy-bundle`.
+- `ForumMaintenance::emptyMerged()`, and `phil:forum:maintain --merged`, empty the threads merged before this version.
+
+### Security
+
+- A thread merged into another keeps neither its title, nor its link, nor its text: a copy stayed in the database, which
+  its author could neither correct nor delete, even once they had deleted the reply made of it. `phil:forum:maintain`
+  empties the threads merged before; without it, call `ForumMaintenance::emptyMerged()` until it returns 0.
+
+### Changed
+
+- **Break**: a `ForumRepositoryInterface` of the application adds `mergedWithText()`, and `ForumThreadTarget` takes the
+  `ForumPostTarget`: a report on a thread merged since shows, hides or deletes the reply made of its opening.
+- **Break**: `Post::revise()` and `Thread::revise()` take who revises and when, and tell whether the text changed. A
+  `ForumRepositoryInterface` of the application adds `revise()`, `isAnswered()`, `formerTexts()`, `moveFormerTexts()`
+  and `writtenBy()`, and deletes the former texts in `reassign()`, `remove()` and `removePost()`.
+- A change of the tags alone is no edit any more: it dates nothing.
+- Requires `phil/doctrine-behaviours`, whose versions hold the former texts.
+- Deleting a post, or erasing the account of its author, deletes its former texts.
+
 ## 0.3.0-alpha - 2026-12-29
 
 **When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which

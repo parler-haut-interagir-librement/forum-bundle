@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=daa3e1f26a5ebd5e86ddc7be9eb25723f757ca944a511247094b210ac7c0b397 -->
+<!-- phil-dev source-sha256=c0a84e594b981c5a37a045d6bd302d906af3be863d0fffacd2da13b9da8a38c4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,43 @@
 Tous les changements notables de `phil/forum-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.4.0-alpha - 2027-01-01
+
+**À la mise à niveau** : exécutez la migration que le prochain `doctrine:migrations:diff` écrit, qui ajoute `edited_by`
+et le numéro du texte aux fils et aux réponses, ainsi que la table `phil_record_version` ; chaque ligne est gardée. Voir
+[Mise à niveau depuis 0.3](doc/fr/installation.md#mise-à-niveau-depuis-03).
+
+### Ajouté
+
+- Chaque révision d'un fil ou d'une réponse garde le texte qu'elle remplace, avec son auteur et sa date ; il était
+  perdu, seule la date de la modification restait. `ForumPages::history()` donne les anciens textes à l'auteur et aux
+  modérateurs, aux modérateurs seulement une fois le message masqué, et `@PhilForum/history.html.twig` les montre.
+- Une correction de l'auteur dans les cinq minutes, avant que quelqu'un ait répondu, ne laisse ni ancien texte ni
+  mention de modification ; `correction_seconds` règle la durée.
+- `Post::editedBy()` et `Thread::editedBy()` nomment qui a changé le texte la dernière fois.
+- `ForumMaintenance::exportMember()` donne ce qu'un membre a écrit, anciens textes compris, et `privacy: true`
+  enregistre `ForumPrivacy`, qui répond aux demandes d'effacement et d'accès de `phil/privacy-bundle`.
+- `ForumMaintenance::emptyMerged()`, et `phil:forum:maintain --merged`, vident les fils fusionnés avant cette version.
+
+### Sécurité
+
+- Un fil fusionné dans un autre ne garde ni son titre, ni son lien, ni son texte : une copie restait en base, que son
+  auteur ne pouvait ni corriger ni supprimer, même après avoir supprimé la réponse qui en était faite.
+  `phil:forum:maintain` vide les fils fusionnés avant ; sans elle, appelez `ForumMaintenance::emptyMerged()` jusqu'à ce
+  qu'elle rende 0.
+
+### Modifié
+
+- **Rupture** : un `ForumRepositoryInterface` de l'application ajoute `mergedWithText()`, et `ForumThreadTarget` prend le
+  `ForumPostTarget` : un signalement sur un fil fusionné depuis montre, masque ou supprime la réponse faite de son
+  ouverture.
+- **Rupture** : `Post::revise()` et `Thread::revise()` prennent qui révise et quand, et disent si le texte a changé. Un
+  `ForumRepositoryInterface` de l'application ajoute `revise()`, `isAnswered()`, `formerTexts()`, `moveFormerTexts()` et
+  `writtenBy()`, et supprime les anciens textes dans `reassign()`, `remove()` et `removePost()`.
+- Un changement des seules étiquettes n'est plus une modification : il ne date rien.
+- Requiert `phil/doctrine-behaviours`, dont les versions portent les anciens textes.
+- Supprimer un message, ou effacer le compte de son auteur, supprime ses anciens textes.
 
 ## 0.3.0-alpha - 2026-12-29
 
